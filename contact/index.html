@@ -546,6 +546,7 @@ header .nav-quote {
 
 .form-warning[hidden] { display:none!important; }
 #origin-warning { margin:-8px 0 22px; }
+#signing-note { margin:-8px 0 22px; }
 
 .form-submit {
   border:0;
@@ -1501,6 +1502,49 @@ Only the six details marked * are required. The rest helps us give you an accura
 </select>
 </div>
 </div>
+<div class="form-group">
+<label for="signing">Does anyone need to sign it in front of a notary or JP? <span class="optional">(optional)</span></label>
+<select aria-describedby="signing-help" id="signing" name="signing_needed">
+<option value="">Please select</option>
+<option value="No signing needed">No</option>
+<option value="Yes, signing in front of a notary or JP">Yes</option>
+<option value="Not sure if signing is needed">Not sure</option>
+</select>
+<small class="form-help" id="signing-help">For example a power of attorney, consent letter, declaration or affidavit.</small>
+</div>
+<div hidden id="signing-group">
+<div class="form-row">
+<div class="form-group">
+<label for="signers-count">How many people will sign? *</label>
+<select aria-describedby="signers-help" disabled id="signers-count" name="signers_count">
+<option value="">Please select</option>
+<option value="1 person">1 person (just me)</option>
+<option value="2 people">2 people</option>
+<option value="3 people">3 people</option>
+<option value="4 or more people">4 or more</option>
+<option value="Not sure">Not sure</option>
+</select>
+<small class="form-help" id="signers-help">Count every name with a signature line, e.g. you and your partner = 2.</small>
+</div>
+<div class="form-group">
+<label for="total-pages">How many pages in total? *</label>
+<select aria-describedby="pages-help" disabled id="total-pages" name="total_pages">
+<option value="">Please select</option>
+<option value="1 page">1</option>
+<option value="2 pages">2</option>
+<option value="3 pages">3</option>
+<option value="4 pages">4</option>
+<option value="5 to 10 pages">5 to 10</option>
+<option value="More than 10 pages">More than 10</option>
+<option value="Not sure">Not sure</option>
+</select>
+<small class="form-help" id="pages-help">All documents together, including any attachments.</small>
+</div>
+</div>
+<div class="form-warning" id="signing-note" role="note">
+<strong>The notary&#8217;s fee depends on how many people sign.</strong> Everyone signing must come in person with photo ID. To keep your quote accurate, please email or WhatsApp us a photo of the signature page after you send this form. If more people sign, or more documents are brought on the day, the notary&#8217;s extra fee is added to your quote.
+</div>
+</div>
 <div class="form-row">
 <div class="form-group">
 <label for="document-use">Where will it be used? *</label>
@@ -1889,6 +1933,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const originField = document.getElementById('doc-origin');
     const originWarning = document.getElementById('origin-warning');
     const NOT_NZ = 'Overseas document, client overseas';
+    const signingField = document.getElementById('signing');
+    const signingGroup = document.getElementById('signing-group');
+    const signersCount = document.getElementById('signers-count');
+    const totalPages = document.getElementById('total-pages');
 
     const now = new Date();
     neededBy.min = [
@@ -1929,9 +1977,23 @@ document.addEventListener('DOMContentLoaded', function () {
       returnLocation.disabled = !elsewhere;
 
       originWarning.hidden = originField.value !== NOT_NZ;
+
+      const signing = signingField.value !== '' && signingField.value !== 'No signing needed';
+      signingGroup.hidden = !signing;
+      [signersCount, totalPages].forEach(function (field) {
+        field.disabled = !signing;
+        field.required = signing;
+      });
     }
 
-    [useField, livesField, returnField, originField].forEach(function (field) {
+    function signingSummary() {
+      if (signersCount.disabled || !signersCount.value) return '';
+      const people = signersCount.value === 'Not sure' ? 'signers not sure' : signersCount.value + ' signing';
+      const pages = totalPages.value === 'Not sure' ? 'pages not sure' : totalPages.value;
+      return ' - NOTARY: ' + people + ', ' + pages;
+    }
+
+    [useField, livesField, returnField, originField, signingField].forEach(function (field) {
       field.addEventListener('change', updateDestination);
     });
     window.addEventListener('pageshow', updateDestination);
@@ -1950,7 +2012,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       quoteForm.querySelector('input[name="_subject"]').value =
         (originField.value === NOT_NZ ? 'CHECK: not an NZ document - ' : 'Quote request - ') +
-        docType + ' - ' + country +
+        docType + ' - ' + country + signingSummary() +
         (neededBy.value ? ' - needed by ' + formatDate(neededBy.value) : '');
 
       submitBtn.disabled = true;
