@@ -558,6 +558,22 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 .form-status:empty{display:none}
 .form-status-ok{padding:12px 14px;border-radius:10px;background:#e8f5ec;color:#1d5a32;font-weight:700}
 .form-status-error{padding:12px 14px;border-radius:10px;background:#fdecec;color:#8a1f1f}
+.form-section-title{margin:30px 0 16px;padding-top:22px;border-top:1px solid #dfe5ec;color:#0c2442;font-size:18px!important}
+#order-form .form-section-title:first-of-type{margin-top:6px;padding-top:0;border-top:0}
+.form-group input[disabled]{background:#f3f5f7}
+.form-group input[type=file]{padding:11px 12px;background:#fff;cursor:pointer}
+.form-group input.form-date{min-height:50px}
+.form-help-block{margin:-8px 0 20px}
+.form-help-block[hidden],.form-row[hidden]{display:none!important}
+.form-tip{margin:0 0 20px;padding:14px 16px;background:#fff;border:1px dashed #cbd4de;border-radius:10px;color:#334a62;font-size:14px;line-height:1.5}
+.form-tip[hidden]{display:none!important}
+.doc-send{margin-top:12px;padding:16px;border-radius:12px;background:#fff;border:1px solid #cfe3d6;color:#263b52;font-weight:400;font-size:14px}
+.doc-send p{margin:0 0 10px}
+.doc-send-btns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px}
+.doc-send-btns a{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180px;min-height:48px;padding:0 18px;border-radius:10px;font-weight:800;text-decoration:none!important}
+.doc-send-email{background:#071f3f;color:#fff!important}
+.doc-send-wa{background:#1f9e55;color:#fff!important}
+.doc-send small{display:block;color:#5a697a;font-size:13px;line-height:1.45}
 @media(max-width:900px){.cert-pick,.pay-grid{grid-template-columns:1fr}.order-box,.quote-box{padding:22px}}
 @media(max-width:640px){.form-row{grid-template-columns:1fr;gap:0}}
 </style>
@@ -634,10 +650,13 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 <div class="quote-box" id="quote">
 <h2>Sending it overseas? Get your all-in price</h2>
 <p>Need an apostille or authentication, overseas delivery, a name change birth certificate, a civil union certificate or the urgent service? Tell us what you need and we'll email <strong>one all-in price</strong> and a payment link, usually the same day.</p>
-<form action="https://formspree.io/f/moevywdo" id="order-form" method="POST">
+<form action="https://formspree.io/f/moevywdo" enctype="multipart/form-data" id="order-form" method="POST">
 <input name="_subject" type="hidden" value="Certificate order - NZ Document Assist"/>
 <input name="form_source" type="hidden" value="Order a Certificate page"/>
+<input name="our_ref" type="hidden" value=""/>
 <input autocomplete="off" name="_gotcha" style="display:none" tabindex="-1" type="text"/>
+
+<h3 class="form-section-title">1. The certificate</h3>
 <div class="form-row">
 <div class="form-group">
 <label for="cert-type">Certificate *</label>
@@ -658,6 +677,34 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 </div>
 <div class="form-row">
 <div class="form-group">
+<label for="whose">Whose certificate is it? <span class="optional">(optional)</span></label>
+<select id="whose" name="whose_certificate">
+<option value="">Please select</option>
+<option value="Mine">Mine</option>
+<option value="Mine and my partner's">Mine and my partner's (marriage or civil union)</option>
+<option value="My child's">My child's</option>
+<option value="My parent's or grandparent's">My parent's or grandparent's</option>
+<option value="Someone else's">Someone else's</option>
+</select>
+</div>
+<div class="form-group">
+<label for="only-doc">Is this the only document you need? *</label>
+<select id="only-doc" name="only_document" required>
+<option value="">Please select</option>
+<option value="Yes - just this certificate">Yes, just this certificate</option>
+<option value="No - other documents too">No, I need other documents too</option>
+</select>
+</div>
+</div>
+<div class="form-group" id="other-docs-group" hidden>
+<label for="other-docs">Which other documents? *</label>
+<input disabled id="other-docs" name="other_documents" placeholder="e.g. both our birth certificates, a police certificate, a degree" type="text"/>
+<span class="form-help">We price them together in one quote, so you only pay one courier.</span>
+</div>
+
+<h3 class="form-section-title">2. Where it's going</h3>
+<div class="form-row">
+<div class="form-group">
 <label for="cert-use">Where will it be used? *</label>
 <select id="cert-use" name="document_use" required>
 <option value="">Please select</option>
@@ -668,14 +715,60 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 </div>
 <div class="form-group" id="country-group" hidden>
 <label for="country">Which country? *</label>
-<input id="country" name="country" placeholder="e.g. United Kingdom" type="text"/>
+<input id="country" name="country" placeholder="e.g. India" type="text"/>
 </div>
 </div>
 <div class="form-group" id="org-group" hidden>
 <label for="organisation">Who has asked for it? <span class="optional">(optional)</span></label>
-<input id="organisation" name="organisation" placeholder="e.g. embassy, bank, pension office, lawyer" type="text"/>
-<span class="form-help">Overseas offices usually need an apostille or authentication. We confirm what's needed and include it in your price.</span>
+<input id="organisation" name="organisation" placeholder="e.g. court, embassy, bank, pension office, lawyer" type="text"/>
 </div>
+<div class="form-group" id="apostille-group" hidden>
+<label for="apostille">Does it need an apostille? *</label>
+<select aria-describedby="apostille-help" disabled id="apostille" name="apostille">
+<option value="">Please select</option>
+<option value="Yes - apostille">Yes, an apostille</option>
+<option value="Yes - embassy attestation or legalisation">Yes, embassy attestation or legalisation</option>
+<option value="No - just the certificate">No, just the certificate</option>
+<option value="Not sure - please check">Not sure, please check for me</option>
+</select>
+<span class="form-help" id="apostille-help">Not sure is fine. We check what that country and office accept and include it in your price.</span>
+</div>
+<div class="form-group" id="upload-group">
+<label for="upload">Upload what you were sent <span class="optional">(optional)</span></label>
+<input accept=".pdf,image/*" aria-describedby="upload-help" id="upload" multiple name="upload" type="file"/>
+<span class="form-help" id="upload-help">The letter, email or checklist from whoever asked for the certificate. PDF or photo, up to 3 files, 10 MB each. Please cover any passport or ID numbers first.</span>
+</div>
+<div class="form-tip" id="upload-later" hidden><strong>Have a letter or instructions from the office?</strong> After you press Get My Price, you can email or WhatsApp it to us in one tap.</div>
+
+<h3 class="form-section-title">3. Delivery</h3>
+<div class="form-row">
+<div class="form-group">
+<label for="send-to">Where should we send the certificate? *</label>
+<select id="send-to" name="send_to" required>
+<option value="">Please select</option>
+<option value="New Zealand address">To a New Zealand address</option>
+<option value="Overseas address">To an address overseas</option>
+<option value="Not sure yet">Not sure yet</option>
+</select>
+</div>
+<div class="form-group">
+<label for="needed-by">When do you need it by? <span class="optional">(optional)</span></label>
+<input class="form-date" id="needed-by" name="needed_by" type="date"/>
+</div>
+</div>
+<div class="form-row" id="delivery-group" hidden>
+<div class="form-group">
+<label for="delivery-country">Delivery country *</label>
+<input disabled id="delivery-country" name="delivery_country" placeholder="e.g. India" type="text"/>
+</div>
+<div class="form-group">
+<label for="delivery-town">City or town, and postcode *</label>
+<input aria-describedby="delivery-help" disabled id="delivery-town" name="delivery_town" placeholder="e.g. Ahmedabad 380015" type="text"/>
+</div>
+</div>
+<p class="form-help form-help-block" id="delivery-help" hidden>The courier price depends on the country and town, so this keeps your quote exact. We ask for the full address after you pay.</p>
+
+<h3 class="form-section-title">4. Your details</h3>
 <div class="form-row">
 <div class="form-group">
 <label for="name">Your name *</label>
@@ -686,15 +779,9 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 <input autocomplete="email" id="email" name="email" required type="email"/>
 </div>
 </div>
-<div class="form-row">
 <div class="form-group">
-<label for="phone">Phone <span class="optional">(optional)</span></label>
-<input autocomplete="tel" id="phone" name="phone" type="tel"/>
-</div>
-<div class="form-group">
-<label for="deadline">Deadline <span class="optional">(optional)</span></label>
-<input id="deadline" name="deadline" placeholder="e.g. visa appointment on 20 November" type="text"/>
-</div>
+<label for="phone">Phone or WhatsApp <span class="optional">(optional)</span></label>
+<input autocomplete="tel" id="phone" name="phone" placeholder="Include the country code, e.g. +91" type="tel"/>
 </div>
 <div class="form-group">
 <label for="message">Anything else? <span class="optional">(optional)</span></label>
@@ -702,7 +789,7 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 </div>
 <button class="btn form-submit" type="submit">Get My Price</button>
 <div aria-live="polite" class="form-status" id="form-status" role="status"></div>
-<p class="form-note">No personal details needed yet. We reply by email with your all-in price and next steps. <a href="/privacy-policy/">Privacy policy</a> · <a href="/terms/">Terms</a>.</p>
+<p class="form-note">We reply by email with one all-in price and next steps. Nothing is ordered until you approve it. <a href="/privacy-policy/">Privacy policy</a> · <a href="/terms/">Terms</a>.</p>
 </form>
 </div>
 
@@ -726,7 +813,7 @@ header .nav-phone-btn svg{width:18px!important;height:18px!important}
 <li>A certificate sent overseas without the apostille or authentication it needed</li>
 <li>A visa office wanting a certificate issued in the last 6 or 12 months</li>
 </ul>
-<div class="note-box"><strong>Not sure what you've been asked for?</strong> Paste the instructions into the price request form. We read them before anything is ordered and tell you exactly what fits.</div>
+<div class="note-box"><strong>Not sure what you've been asked for?</strong> Upload the letter or instructions in the <a href="#quote">price request form</a>. We read them before anything is ordered and tell you exactly what fits.</div>
 
 <div class="related-guides-clean"><h3>Going overseas? Related guides</h3><div class="related-guides-grid">
 <a href="/apostille-birth-certificate-nz/"><strong>Birth certificate apostille</strong><span>Ordered, apostilled and sent anywhere.</span></a>
@@ -846,22 +933,74 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   var form = document.getElementById('order-form');
   if (!form) return;
-  var type = document.getElementById('cert-type');
-  var use = document.getElementById('cert-use');
-  var country = document.getElementById('country');
-  var countryGroup = document.getElementById('country-group');
-  var orgGroup = document.getElementById('org-group');
-  var statusBox = document.getElementById('form-status');
+  var $ = function (id) { return document.getElementById(id); };
+  var type = $('cert-type'), use = $('cert-use'), country = $('country');
+  var onlyDoc = $('only-doc'), otherDocs = $('other-docs');
+  var apostille = $('apostille'), sendTo = $('send-to');
+  var dCountry = $('delivery-country'), dTown = $('delivery-town');
+  var neededBy = $('needed-by'), upload = $('upload');
+  var statusBox = $('form-status');
   var btn = form.querySelector('.form-submit');
+  /* Uploads need a paid Formspree plan. Change false to true once the plan is upgraded. */
+  var UPLOADS_ON = false;
+  var MAX_FILES = 3, MAX_MB = 10;
+  var APOSTILLE_SHORT = {
+    'Yes - apostille': 'APOSTILLE',
+    'Yes - embassy attestation or legalisation': 'ATTESTATION',
+    'No - just the certificate': 'no apostille',
+    'Not sure - please check': 'apostille: check for them'
+  };
+  var EMAIL = '<a href="mailto:help@nzdocumentassist.co.nz">help@nzdocumentassist.co.nz</a>';
+
+  if (!UPLOADS_ON) { $('upload-group').hidden = true; upload.disabled = true; $('upload-later').hidden = false; }
+
+  function makeRef() {
+    var d = new Date();
+    return 'NZDA-' + String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(Math.floor(100 + Math.random() * 900));
+  }
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function sendButtons(ref, who, intro) {
+    var subject = 'Documents for my request ' + ref + (who ? ' - ' + who : '');
+    var body = 'Hi NZ Document Assist,\n\nAttached is the letter / instructions for my certificate request (reference ' + ref + ').\n\n[Please attach your PDF or photo before you press send]\n\n' + (who || '');
+    var mail = 'mailto:help@nzdocumentassist.co.nz?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    var wa = 'https://wa.me/64221003242?text=' + encodeURIComponent('Hi NZ Document Assist, ' + (who ? 'this is ' + who + '. ' : '') + 'Here is the letter for my certificate request, reference ' + ref + ':');
+    return '<div class="doc-send"><p>' + intro + '</p><div class="doc-send-btns">' +
+      '<a class="doc-send-email" href="' + mail + '">Email it to us</a>' +
+      '<a class="doc-send-wa" href="' + wa + '" target="_blank" rel="noopener">WhatsApp it</a></div>' +
+      '<small>Your email app opens with our address and your reference filled in. Attach the file, then press send. If nothing opens, email help@nzdocumentassist.co.nz and quote ' + ref + '.</small></div>';
+  }
+
+  var now = new Date();
+  neededBy.min = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+
+  function show(groupId, on, fields) {
+    $(groupId).hidden = !on;
+    (fields || []).forEach(function (f) { f.disabled = !on; f.required = on; });
+  }
 
   function update() {
     var overseas = use.value === 'Overseas';
-    countryGroup.hidden = !overseas;
-    orgGroup.hidden = use.value === 'New Zealand' || use.value === '';
-    country.required = overseas;
-    country.disabled = !overseas;
+    show('country-group', overseas, [country]);
+    var orgOn = use.value !== 'New Zealand' && use.value !== '';
+    $('org-group').hidden = !orgOn; $('organisation').disabled = !orgOn;
+    show('apostille-group', overseas, [apostille]);
+    show('other-docs-group', onlyDoc.value.indexOf('No') === 0, [otherDocs]);
+    var abroad = sendTo.value === 'Overseas address';
+    show('delivery-group', abroad, [dCountry, dTown]);
+    $('delivery-help').hidden = !abroad;
   }
-  use.addEventListener('change', update);
+
+  use.addEventListener('change', function () {
+    if (use.value === 'New Zealand' && !sendTo.value) sendTo.value = 'New Zealand address';
+    update();
+  });
+  sendTo.addEventListener('change', function () {
+    update();
+    if (sendTo.value === 'Overseas address' && !dCountry.value && use.value === 'Overseas') dCountry.value = country.value;
+  });
+  onlyDoc.addEventListener('change', update);
   window.addEventListener('pageshow', update);
   update();
 
@@ -872,31 +1011,98 @@ document.addEventListener('DOMContentLoaded', function () {
         /* payment link not set yet: send them to the price request form instead */
         ev.preventDefault();
         type.value = a.getAttribute('data-cert');
-        use.value = 'New Zealand'; update();
-        document.getElementById('quote').scrollIntoView({ behavior: 'smooth' });
+        use.value = 'New Zealand'; sendTo.value = 'New Zealand address'; update();
+        $('quote').scrollIntoView({ behavior: 'smooth' });
       }
     });
   });
 
+  function formatDate(v) {
+    if (!v) return '';
+    var p = v.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function fileProblem() {
+    var files = upload.files || [];
+    if (files.length > MAX_FILES) return 'Please choose up to ' + MAX_FILES + ' files.';
+    for (var i = 0; i < files.length; i++) {
+      if (files[i].size > MAX_MB * 1024 * 1024) return '"' + files[i].name + '" is over ' + MAX_MB + ' MB. Please choose a smaller file, or email it to us after you send this form.';
+    }
+    return '';
+  }
+  upload.addEventListener('change', function () {
+    var problem = fileProblem();
+    upload.setCustomValidity(problem);
+    if (problem) upload.reportValidity();
+  });
+
+  function buildData(withFiles, fileNames) {
+    var fd = new FormData(form);
+    fd.set('needed_by', formatDate(neededBy.value) || 'No date given');
+    if (!withFiles || !fileNames.length) fd.delete('upload');
+    if (!withFiles && fileNames.length) {
+      fd.set('_subject', fd.get('_subject').replace(' - file attached', ' - FILE NOT RECEIVED, ask client'));
+      fd.set('upload_note', 'Client attached ' + fileNames.join(', ') + ' but the upload was not accepted. They have been asked to email or WhatsApp it.');
+    }
+    return fd;
+  }
+
+  function post(fd) {
+    return fetch(form.action, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('Send failed'); return r; });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var dest = use.value === 'Overseas' ? (country.value.trim() || 'Overseas') : use.value;
+    var problem = fileProblem();
+    if (problem) { upload.setCustomValidity(problem); upload.reportValidity(); return; }
+
+    var fileNames = upload.disabled ? [] : Array.prototype.map.call(upload.files || [], function (f) { return f.name; });
+    var ref = makeRef();
+    var who = $('name').value.trim();
+    form.querySelector('input[name="our_ref"]').value = ref;
+    var usedIn = use.value === 'Overseas' ? (country.value.trim() || 'Overseas') : (use.value || 'Not sure');
+    var deliver = sendTo.value === 'Overseas address'
+      ? dTown.value.trim() + ', ' + dCountry.value.trim()
+      : sendTo.value === 'New Zealand address' ? 'NZ address' : 'not sure';
     form.querySelector('input[name="_subject"]').value =
-      'Certificate order - ' + (type.value || 'Certificate') + ' x' + (document.getElementById('copies').value || '1') + ' - ' + dest;
-    btn.disabled = true; btn.textContent = 'Sending...';
+      '[' + ref + '] Certificate order - ' + (type.value || 'Certificate') + ' x' + ($('copies').value || '1') +
+      ' - used in ' + usedIn +
+      (use.value === 'Overseas' ? ' - ' + (APOSTILLE_SHORT[apostille.value] || 'apostille not answered') : '') +
+      ' - send to ' + deliver +
+      (onlyDoc.value.indexOf('No') === 0 ? ' - PLUS OTHER DOCS' : '') +
+      (fileNames.length ? ' - file attached' : '') +
+      (neededBy.value ? ' - needed by ' + formatDate(neededBy.value) : '');
+
+    btn.disabled = true; btn.textContent = fileNames.length ? 'Uploading...' : 'Sending...';
     statusBox.className = 'form-status'; statusBox.textContent = '';
-    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
-      .then(function (r) {
-        if (!r.ok) throw new Error('Send failed');
+
+    var fileArrived = fileNames.length > 0;
+    post(buildData(true, fileNames))
+      .catch(function (err) {
+        if (!fileNames.length) throw err;
+        /* the upload was refused or failed: send everything else so the request is never lost */
+        fileArrived = false;
+        return post(buildData(false, fileNames));
+      })
+      .then(function () {
         form.reset(); update();
         statusBox.className = 'form-status form-status-ok';
-        statusBox.textContent = 'Thanks - we have your order. We will email your all-in price, a secure payment link and a link to add the certificate details.';
+        var thanks = 'Thanks - we have your request (reference ' + ref + '). We will email your all-in price, a secure payment link and a link to add the certificate details.';
+        if (fileArrived) {
+          statusBox.textContent = thanks.replace('your request', 'your request and your file');
+        } else if (fileNames.length) {
+          statusBox.innerHTML = esc(thanks) + sendButtons(ref, who, '<strong>Your file did not come through.</strong> Please send it one of these ways so we can include it in your price:');
+        } else {
+          statusBox.innerHTML = esc(thanks) + sendButtons(ref, who, '<strong>Have a letter or instructions from the office?</strong> Send it now so we can check it before we price:');
+        }
         btn.textContent = 'Sent';
         if (typeof gtag === 'function') { gtag('event', 'generate_lead', { form: 'order_certificate' }); }
       })
       .catch(function () {
         statusBox.className = 'form-status form-status-error';
-        statusBox.innerHTML = 'Sorry, something went wrong sending your order. Please email <a href="mailto:help@nzdocumentassist.co.nz">help@nzdocumentassist.co.nz</a> or call <a href="tel:+64221003242">+64 22 100 3242</a>.';
+        statusBox.innerHTML = 'Sorry, something went wrong sending your request. Please email ' + EMAIL + ' or call <a href="tel:+64221003242">+64 22 100 3242</a>.';
         btn.disabled = false; btn.textContent = 'Get My Price';
       });
   });

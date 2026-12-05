@@ -512,6 +512,48 @@ header .nav-quote {
 .form-group input[disabled] {
   background:#f3f5f7;
 }
+.form-group input[type=file] {
+  padding:11px 12px;
+  cursor:pointer;
+}
+.form-group[hidden] { display:none!important; }
+.form-tip {
+  margin:0 0 22px;
+  padding:14px 16px;
+  background:#fff;
+  border:1px dashed #cbd4de;
+  border-radius:10px;
+  color:#334a62;
+  font-size:14px;
+  line-height:1.5;
+}
+.form-tip[hidden] { display:none!important; }
+.doc-send {
+  margin-top:12px;
+  padding:16px;
+  border-radius:12px;
+  background:#fff;
+  border:1px solid #cfe3d6;
+  color:#263b52;
+  font-weight:400;
+  font-size:14px;
+}
+.doc-send p { margin:0 0 10px; }
+.doc-send-btns { display:flex; flex-wrap:wrap; gap:10px; margin:4px 0 10px; }
+.doc-send-btns a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:1 1 180px;
+  min-height:48px;
+  padding:0 18px;
+  border-radius:10px;
+  font-weight:800;
+  text-decoration:none!important;
+}
+.doc-send-email { background:#071f3f; color:#fff!important; }
+.doc-send-wa { background:#1f9e55; color:#fff!important; }
+.doc-send small { display:block; color:#5a697a; font-size:13px; line-height:1.45; }
 
 .form-more {
   margin:0 0 22px;
@@ -1220,8 +1262,9 @@ Request a Document Quote
 <p class="form-intro">
 Only the six details marked * are required. The rest helps us give you an accurate quote faster, so skip anything you are not sure about.
 </p>
-<form action="https://formspree.io/f/moevywdo" id="quote-form" method="POST">
+<form action="https://formspree.io/f/moevywdo" enctype="multipart/form-data" id="quote-form" method="POST">
 <input name="_subject" type="hidden" value="New quote request - NZ Document Assist"/>
+<input name="our_ref" type="hidden" value=""/>
 <input autocomplete="off" name="_gotcha" style="display:none" tabindex="-1" type="text"/>
 <h3 class="form-section-title">About you</h3>
 <div class="form-row">
@@ -1569,6 +1612,12 @@ Only the six details marked * are required. The rest helps us give you an accura
 <label for="requirements">What have you been asked for? <span class="optional">(optional)</span></label>
 <textarea id="requirements" name="requirements" placeholder="Paste the instructions, or just describe it in your own words. Not sure? Leave it blank."></textarea>
 </div>
+<div class="form-group" id="upload-group">
+<label for="upload">Upload what you were sent <span class="optional">(optional)</span></label>
+<input accept=".pdf,image/*" aria-describedby="upload-help" id="upload" multiple name="upload" type="file"/>
+<small class="form-help" id="upload-help">The letter, email or checklist from whoever asked for the document. PDF or photo, up to 3 files, 10 MB each. Please cover any passport or ID numbers first.</small>
+</div>
+<div class="form-tip" id="upload-later" hidden><strong>Have a letter or instructions from the office?</strong> After you send this form, you can email or WhatsApp it to us in one tap.</div>
 <h3 class="form-section-title">Delivery and payment</h3>
 <div class="form-row">
 <div class="form-group">
@@ -1937,6 +1986,55 @@ document.addEventListener('DOMContentLoaded', function () {
     const signingGroup = document.getElementById('signing-group');
     const signersCount = document.getElementById('signers-count');
     const totalPages = document.getElementById('total-pages');
+    const upload = document.getElementById('upload');
+    /* Uploads need a paid Formspree plan. Change false to true once the plan is upgraded. */
+    const UPLOADS_ON = false;
+    if (!UPLOADS_ON) {
+      document.getElementById('upload-group').hidden = true;
+      upload.disabled = true;
+      document.getElementById('upload-later').hidden = false;
+    }
+
+    function makeRef() {
+      const d = new Date();
+      return 'NZDA-' + String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(Math.floor(100 + Math.random() * 900));
+    }
+
+    function esc(t) {
+      return String(t).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    function sendButtons(ref, who, intro) {
+      const subject = 'Documents for my request ' + ref + (who ? ' - ' + who : '');
+      const body = 'Hi NZ Document Assist,\n\nAttached is the letter / instructions for my quote request (reference ' + ref + ').\n\n[Please attach your PDF or photo before you press send]\n\n' + (who || '');
+      const mail = 'mailto:help@nzdocumentassist.co.nz?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      const wa = 'https://wa.me/64221003242?text=' + encodeURIComponent('Hi NZ Document Assist, ' + (who ? 'this is ' + who + '. ' : '') + 'Here is the letter for my quote request, reference ' + ref + ':');
+      return '<div class="doc-send"><p>' + intro + '</p><div class="doc-send-btns">' +
+        '<a class="doc-send-email" href="' + mail + '">Email it to us</a>' +
+        '<a class="doc-send-wa" href="' + wa + '" target="_blank" rel="noopener">WhatsApp it</a></div>' +
+        '<small>Your email app opens with our address and your reference filled in. Attach the file, then press send. If nothing opens, email help@nzdocumentassist.co.nz and quote ' + ref + '.</small></div>';
+    }
+
+    const MAX_FILES = 3;
+    const MAX_MB = 10;
+
+    function fileProblem() {
+      const files = upload.files || [];
+      if (files.length > MAX_FILES) return 'Please choose up to ' + MAX_FILES + ' files.';
+      for (let i = 0; i < files.length; i++) {
+        if (files[i].size > MAX_MB * 1024 * 1024) {
+          return '"' + files[i].name + '" is over ' + MAX_MB + ' MB. Please choose a smaller file, or email it to us after you send this form.';
+        }
+      }
+      return '';
+    }
+    upload.addEventListener('change', function () {
+      const problem = fileProblem();
+      upload.setCustomValidity(problem);
+      if (problem) upload.reportValidity();
+    });
 
     const now = new Date();
     neededBy.min = [
@@ -2003,6 +2101,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
       event.preventDefault();
 
+      const problem = fileProblem();
+      if (problem) {
+        upload.setCustomValidity(problem);
+        upload.reportValidity();
+        return;
+      }
+      const fileNames = upload.disabled ? [] : Array.prototype.map.call(upload.files || [], function (f) { return f.name; });
+      const ref = makeRef();
+      const who = document.getElementById('name').value.trim();
+      quoteForm.querySelector('input[name="our_ref"]').value = ref;
+
       const docType =
         document.getElementById('document').value.trim();
       const country =
@@ -2011,23 +2120,47 @@ document.addEventListener('DOMContentLoaded', function () {
           : countryField.value.trim() || 'Not sure';
 
       quoteForm.querySelector('input[name="_subject"]').value =
-        (originField.value === NOT_NZ ? 'CHECK: not an NZ document - ' : 'Quote request - ') +
+        '[' + ref + '] ' + (originField.value === NOT_NZ ? 'CHECK: not an NZ document - ' : 'Quote request - ') +
         docType + ' - ' + country + signingSummary() +
+        (fileNames.length ? ' - file attached' : '') +
         (neededBy.value ? ' - needed by ' + formatDate(neededBy.value) : '');
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending...';
+      submitBtn.textContent = fileNames.length ? 'Uploading...' : 'Sending...';
       statusBox.className = 'form-status';
       statusBox.textContent = '';
 
-      const formData = new FormData(quoteForm);
-      formData.set('country', country);
-      formData.set('needed_by', formatDate(neededBy.value) || 'No date given');
+      function buildData(withFiles) {
+        const formData = new FormData(quoteForm);
+        formData.set('country', country);
+        formData.set('needed_by', formatDate(neededBy.value) || 'No date given');
+        if (!withFiles || !fileNames.length) formData.delete('upload');
+        if (!withFiles && fileNames.length) {
+          formData.set('_subject', formData.get('_subject').replace(' - file attached', ' - FILE NOT RECEIVED, ask client'));
+          formData.set('upload_note', 'Client attached ' + fileNames.join(', ') + ' but the upload was not accepted. They have been asked to email or WhatsApp it.');
+        }
+        return formData;
+      }
 
-      fetch(quoteForm.action, {
-        method: 'POST',
-        body: formData,
-        headers: { 'Accept': 'application/json' }
+      function post(formData) {
+        return fetch(quoteForm.action, {
+          method: 'POST',
+          body: formData,
+          headers: { 'Accept': 'application/json' }
+        }).then(function (response) {
+          if (!response.ok) throw new Error('Send failed');
+          return response;
+        });
+      }
+
+      let fileArrived = fileNames.length > 0;
+
+      post(buildData(true))
+      .catch(function (err) {
+        if (!fileNames.length) throw err;
+        /* the upload was refused or failed: send everything else so the request is never lost */
+        fileArrived = false;
+        return post(buildData(false));
       })
       .then(function (response) {
         if (response.ok) {
@@ -2044,8 +2177,14 @@ document.addEventListener('DOMContentLoaded', function () {
           quoteForm.reset();
           updateDestination();
           statusBox.className = 'form-status form-status-ok';
-          statusBox.textContent =
-            'Thanks - your request has been sent. We will reply by email with the next steps.';
+          const thanks = 'Thanks - your request has been sent (reference ' + ref + '). We will reply by email with the next steps.';
+          if (fileArrived) {
+            statusBox.textContent = thanks.replace('your request has', 'your request and your file have');
+          } else if (fileNames.length) {
+            statusBox.innerHTML = esc(thanks) + sendButtons(ref, who, '<strong>Your file did not come through.</strong> Please send it one of these ways:');
+          } else {
+            statusBox.innerHTML = esc(thanks) + sendButtons(ref, who, '<strong>Have a letter or instructions from the office?</strong> Send it now so we can check it before we quote:');
+          }
           submitBtn.textContent = 'Request Sent';
         } else {
           throw new Error('Send failed');
