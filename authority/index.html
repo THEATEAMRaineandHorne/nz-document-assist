@@ -1095,6 +1095,18 @@ Get a Quote
 <legend><span class="auth-num">3</span> <span id="delivery-title">Where should we send the finished document?</span></legend>
 <p class="auth-note auth-if-passport">This is where we'll courier your original passport back to you, and the paper apostille if you chose one. An e-apostille is emailed.</p>
 <p class="auth-note">Couriers need a street address, not a PO box, and a phone number for the person receiving it.</p>
+<div class="form-group auth-rcpt-who">
+<label>Who should receive it? *</label>
+<label class="auth-radio"><input type="radio" name="deliver_to_who" value="Me (or my parent/child named in section 2)" data-rcpt="me" checked/> <span><strong>Me</strong><small>Or, if you are arranging this for your child or parent, you or them.</small></span></label>
+<label class="auth-radio"><input type="radio" name="deliver_to_who" value="Someone else" data-rcpt="other"/> <span><strong>Someone else</strong><small>For example a family member, lawyer, employer or agent.</small></span></label>
+</div>
+<div class="auth-if-other" hidden>
+<div class="form-row">
+<div class="form-group"><label for="rcpt_relationship">Their relationship to you *</label><input id="rcpt_relationship" name="deliver_to_relationship" placeholder="e.g. my mother, my lawyer, my employer"/></div>
+<div class="form-group"><label for="rcpt_email">Their email (if we should also email them a scan)</label><input id="rcpt_email" name="deliver_to_email" type="email"/></div>
+</div>
+<label class="auth-check"><input type="checkbox" id="rcpt_consent" name="third_party_consent" value="Yes"/> <span>I authorise NZ Document Assist to send the finished document(s), including any criminal record, to the person named below, and to share with them the information needed for delivery. I understand they will be able to see the documents.</span></label>
+</div>
 <div class="form-row">
 <div class="form-group"><label for="rcpt_name">Recipient's full name *</label><input id="rcpt_name" name="deliver_to_name" required/></div>
 <div class="form-group"><label for="rcpt_org">Company or law firm (if any)</label><input id="rcpt_org" name="deliver_to_company"/></div>
@@ -1123,6 +1135,7 @@ Get a Quote
 <li class="auth-if-dia">apply to the DIA Authentication Unit for an apostille or authentication of the document(s), using the processing option chosen, including any further New Zealand government verification the authentication requires;</li>
 <li class="auth-if-embassy">submit the document(s) to the embassy or consulate named above for legalisation, pay its fee on my behalf (included in my estimate), and collect the document(s) from it;</li>
 <li class="auth-if-delivery">arrange courier delivery of the finished document(s) to the address in section 3;</li>
+<li class="auth-if-other" hidden>send the finished document(s), including any criminal record, to the person I named in section 3;</li>
 <li>give my personal information only to the agencies and providers needed to complete these steps, such as DIA, the Ministry of Justice, a notary public or JP, the courier and the recipient named above.</li>
 </ul>
 <p>This authority ends once my request has been completed, or earlier if I withdraw it in writing.</p>
@@ -1407,7 +1420,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* Paste your Formspree form ID here (the part after formspree.io/f/) */
   var FORMSPREE_ID = 'moevywdo';
   var ENDPOINT = 'https://formspree.io/f/' + FORMSPREE_ID;
-  var AUTHORITY_VERSION = 'Letter of Authority v7 (28 Oct 2026)';
+  var AUTHORITY_VERSION = 'Letter of Authority v8 (11 Dec 2026)';
 
   var form = document.getElementById('authority-form');
   if(!form) return;
@@ -1447,6 +1460,11 @@ document.addEventListener('DOMContentLoaded', function () {
     form.querySelectorAll('.auth-if-notary').forEach(function(el){ el.hidden = t !== 'notary'; });
     form.querySelectorAll('.auth-if-dia').forEach(function(el){ el.hidden = !usesDia; });
     form.querySelectorAll('.auth-if-delivery').forEach(function(el){ el.hidden = !needsDelivery; });
+    var rw = form.querySelector('input[name="deliver_to_who"]:checked');
+    var otherRcpt = needsDelivery && !!rw && rw.dataset.rcpt === 'other';
+    form.querySelectorAll('.auth-if-other').forEach(function(el){ el.hidden = !otherRcpt; });
+    document.getElementById('rcpt_relationship').required = otherRcpt;
+    document.getElementById('rcpt_consent').required = otherRcpt;
     document.getElementById('delivery-title').textContent = t === 'passport' ? 'Where should we return your passport?' : certOnly ? 'Where should we send the certificate?' : 'Where should we send the finished document?';
     document.getElementById('country-group').hidden = certOnly || recordOnly;
     document.getElementById('country').required = !(certOnly || recordOnly);
@@ -1508,6 +1526,7 @@ document.addEventListener('DOMContentLoaded', function () {
   form.querySelectorAll('input[name="request_type"]').forEach(function(r){ r.addEventListener('change', toggle); });
   document.getElementById('cert_type').addEventListener('change', toggle);
   document.getElementById('apostille_format').addEventListener('change', toggle);
+  form.querySelectorAll('input[name="deliver_to_who"]').forEach(function(r){ r.addEventListener('change', toggle); });
   var preset = params.get('type');
   if(preset){ var p = form.querySelector('input[data-type="'+preset+'"]'); if(p){ p.checked = true; } }
   toggle();
